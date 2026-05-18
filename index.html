@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>WB IMPORTS - Roupas Masculinas</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      padding-bottom: 70px;
+      transition: max-width 0.2s;
+    }
+    :root {
+      --primary: #5a2d8c;
+      --primary-dark: #3d1f5e;
+      --accent: #1a1a1a;
+      --accent-light: #333333;
+    }
+    .header-top {
+      background: var(--primary);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      flex-wrap: wrap;
+    }
+    .header-top .logo { display: flex; align-items: center; cursor: pointer; }
+    .header-top .logo img { height: 40px; width: auto; max-width: 120px; object-fit: contain; display: block; }
+    .search-bar { flex: 1; min-width: 120px; background: white; border-radius: 20px; padding: 6px 12px; display: flex; align-items: center; color: #aaa; }
+    .search-bar input { border: none; outline: none; width: 100%; font-size: 0.85rem; margin-left: 5px; background: transparent; }
+    .header-icons { display: flex; gap: 10px; font-size: 1.2rem; color: white; align-items: center; }
+    .header-icons span { cursor: pointer; }
+    .login-btn { background: rgba(0,0,0,0.3); border: none; color: white; padding: 4px 10px; border-radius: 15px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; }
+    .login-btn:hover { background: rgba(0,0,0,0.5); }
+    .banner-img { margin: 8px 10px; border-radius: 12px; overflow: hidden; }
+    .banner-img img { width: 100%; height: auto; display: block; border-radius: 12px; }
+    .categories { display: flex; overflow-x: auto; padding: 12px 8px; gap: 12px; background: white; border-bottom: 1px solid #f0f0f0; scrollbar-width: none; -ms-overflow-style: none; }
+    .categories::-webkit-scrollbar { display: none; }
+    .category-item { display: flex; flex-direction: column; align-items: center; min-width: 65px; font-size: 0.7rem; color: #333; cursor: pointer; transition: 0.2s; }
+    .category-item:hover { color: var(--primary); }
+    .category-item.activo { color: var(--primary); }
+    .category-item.activo .category-circle { background: #e8d5f5; }
+    .category-circle { width: 48px; height: 48px; background: #f0e6f9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 4px; transition: 0.2s; }
+    .section-title { font-size: 0.95rem; font-weight: bold; padding: 10px 10px 4px; color: #333; display: flex; justify-content: space-between; align-items: center; }
+    .section-title .ver-mais { font-size: 0.75rem; color: var(--primary); font-weight: normal; cursor: pointer; }
+    .products-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 10px; }
+    .product-card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); cursor: pointer; transition: 0.2s; }
+    .product-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .product-card:active { transform: scale(0.98); }
+    .product-card img { width: 100%; height: 160px; object-fit: cover; background: #f0f0f0; }
+    .badges { padding: 3px 6px; display: flex; gap: 3px; flex-wrap: wrap; }
+    .badge { font-size: 0.55rem; padding: 2px 5px; border-radius: 4px; background: #f0f0f0; color: #333; }
+    .badge.full { background: #ffe97c; color: #8b6f00; }
+    .badge.oficial { background: var(--primary); color: white; }
+    .badge.off { background: #e0ffe0; color: #1f7b1f; }
+    .product-card .info { padding: 6px 8px; }
+    .product-card .info .title { font-size: 0.7rem; color: #333; margin-bottom: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2; }
+    .product-card .info .price { font-size: 0.9rem; font-weight: bold; color: var(--accent); margin: 2px 0; }
+    .product-card .info .old-price { font-size: 0.65rem; text-decoration: line-through; color: #999; margin-left: 4px; }
+    .product-card .info .installments { font-size: 0.6rem; color: #666; margin-bottom: 2px; }
+    .product-card .info .sold { font-size: 0.6rem; color: #999; }
+    .vazio { text-align: center; padding: 30px; color: #999; font-size: 0.9rem; grid-column: 1 / -1; }
+
+    /* MODAL PRODUTO */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 2000; }
+    .modal-overlay.active { display: flex; }
+    .modal-content { background: white; width: 95%; max-width: 480px; border-radius: 16px; overflow: hidden; max-height: 90vh; overflow-y: auto; position: relative; }
+    .modal-img { position: relative; }
+    .modal-img img { width: 100%; height: auto; max-height: 350px; object-fit: contain; display: block; background: #fafafa; transition: opacity 0.3s; }
+    .carrossel-container { position: relative; overflow: hidden; }
+    .carrossel-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.5); color: white; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; z-index: 5; display: flex; align-items: center; justify-content: center; }
+    .carrossel-btn:hover { background: rgba(0,0,0,0.8); }
+    .carrossel-btn.prev { left: 8px; }
+    .carrossel-btn.next { right: 8px; }
+    .carrossel-dots { display: flex; justify-content: center; gap: 6px; padding: 8px 0; }
+    .carrossel-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: #ccc; cursor: pointer; transition: 0.2s; }
+    .carrossel-dots .dot.active { background: var(--primary); width: 20px; border-radius: 10px; }
+    .modal-details { padding: 18px; }
+    .modal-details h2 { font-size: 1.1rem; margin-bottom: 6px; color: #222; }
+    .price-block { margin: 8px 0; }
+    .current-price { font-size: 1.6rem; font-weight: bold; color: var(--accent); }
+    .old-price-modal { font-size: 0.9rem; text-decoration: line-through; color: #999; margin-left: 6px; }
+    .discount { font-size: 0.75rem; color: #1f7b1f; margin-left: 6px; font-weight: bold; }
+    .installments-text { font-size: 0.8rem; color: #666; margin-top: 2px; }
+    .descricao { font-size: 0.8rem; color: #444; line-height: 1.5; margin: 12px 0; background: #fafafa; padding: 10px; border-radius: 8px; white-space: pre-line; max-height: 200px; overflow-y: auto; }
+    .select-group { margin: 12px 0; }
+    .select-group label { font-weight: bold; display: block; margin-bottom: 4px; font-size: 0.85rem; }
+    .size-options, .color-options { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+    .size-option, .color-option { padding: 8px 14px; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: 0.2s; background: white; }
+    .size-option.selected, .color-option.selected { border-color: var(--primary); background: #f0e6f9; color: var(--primary); font-weight: bold; }
+    .color-swatch { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 6px; vertical-align: middle; border: 1px solid rgba(0,0,0,0.1); }
+    .size-note { font-size: 0.7rem; color: #888; margin-top: 3px; }
+    .btn-adicionar { width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 8px; transition: 0.2s; }
+    .btn-adicionar:hover { background: #000; }
+    .fechar-modal { position: absolute; top: 8px; right: 12px; font-size: 1.8rem; cursor: pointer; color: #222; background: rgba(255,255,255,0.9); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: none; z-index: 10; }
+
+    /* AVALIAÇÕES */
+    .avaliacoes { margin-top: 15px; border-top: 1px solid #eee; padding-top: 12px; }
+    .avaliacoes h4 { margin-bottom: 8px; font-size: 0.9rem; }
+    .avaliacao-item { background: #f9f9f9; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; font-size: 0.75rem; }
+    .avaliacao-item .nome { font-weight: bold; }
+    .estrelas { color: #f1c40f; letter-spacing: 1px; }
+    .add-avaliacao { margin-top: 10px; }
+    .add-avaliacao input, .add-avaliacao select, .add-avaliacao textarea { width: 100%; padding: 6px 8px; margin-bottom: 5px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.8rem; font-family: inherit; }
+    .add-avaliacao textarea { height: 50px; resize: vertical; }
+    .btn-avaliar { background: var(--primary); color: white; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+    .btn-avaliar:hover { background: #3d1f5e; }
+
+    /* CARRINHO */
+    .carrinho { position: fixed; top: 0; right: -420px; width: 380px; max-width: 90vw; height: 100vh; background: white; box-shadow: -5px 0 20px rgba(0,0,0,0.2); transition: 0.4s; z-index: 1000; overflow-y: auto; }
+    .carrinho.active { right: 0; }
+    .carrinho-header { background: var(--accent); color: white; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .carrinho-item { padding: 12px 16px; border-bottom: 1px solid #eee; display: flex; gap: 12px; align-items: center; position: relative; }
+    .carrinho-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; background: #f0f0f0; }
+    .carrinho-item .info h4 { font-size: 0.8rem; margin-bottom: 2px; }
+    .carrinho-item .info p { color: var(--accent); font-weight: bold; font-size: 0.85rem; }
+    .btn-remover { background: transparent; border: none; color: #999; font-size: 1.3rem; cursor: pointer; position: absolute; right: 10px; top: 10px; }
+    .total { padding: 16px; font-size: 1.2rem; font-weight: bold; text-align: center; border-top: 2px solid #eee; }
+    .overlay-carrinho { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; z-index: 999; }
+    .overlay-carrinho.active { display: block; }
+    .btn-whatsapp, .btn-finalizar {
+      display: block;
+      margin: 12px auto;
+      padding: 12px 20px;
+      background: #25D366;
+      color: white;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: bold;
+      text-align: center;
+      width: 90%;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+    }
+    .btn-whatsapp:hover, .btn-finalizar:hover { background: #1da851; }
+    .endereco-area {
+      padding: 10px 16px 16px;
+      border-top: 1px solid #eee;
+      margin-top: 8px;
+    }
+    .endereco-area label {
+      font-weight: bold;
+      font-size: 0.85rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .endereco-area textarea {
+      width: 100%;
+      height: 60px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      resize: vertical;
+    }
+
+    /* MENU INFERIOR */
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: white; display: flex; justify-content: space-around; padding: 6px 0 10px; border-top: 1px solid #e0e0e0; z-index: 20; transition: max-width 0.2s; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 0.65rem; color: #666; cursor: pointer; }
+    .nav-item.active { color: var(--primary); }
+    .nav-item .icon { font-size: 1.3rem; margin-bottom: 1px; }
+
+    /* MODAL LOGIN */
+    .login-modal-content { background: white; max-width: 360px; width: 90%; border-radius: 16px; padding: 25px; text-align: center; position: relative; }
+    .login-modal-content h2 { margin-bottom: 15px; }
+    .login-modal-content input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 0.9rem; }
+    .login-modal-content .btn-login { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+    .login-modal-content .btn-login:hover { background: #3d1f5e; }
+    .login-modal-content .btn-sair { margin-top: 5px; background: #999; }
+    .login-erro { color: red; font-size: 0.8rem; margin-top: 5px; }
+
+    /* ADMIN PAINEL */
+    .admin-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 3000; }
+    .admin-overlay.active { display: flex; }
+    .admin-panel { background: white; width: 95%; max-width: 600px; max-height: 90vh; overflow-y: auto; border-radius: 16px; padding: 24px; }
+    .admin-panel h2 { margin-bottom: 15px; }
+    .admin-panel label { font-weight: bold; font-size: 0.8rem; margin-top: 10px; display: block; }
+    .admin-panel input, .admin-panel select, .admin-panel textarea { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.85rem; font-family: inherit; }
+    .admin-panel .size-checkboxes, .admin-panel .badge-checkboxes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+    .admin-panel .btn-add { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 20px; }
+    .admin-panel .btn-close { background: #aaa; margin-top: 10px; }
+    .img-preview { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .img-preview img { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; }
+    .admin-lista-produto { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #eee; font-size: 0.85rem; }
+    .admin-lista-produto button { background: #e74c3c; color: white; border: none; border-radius: 4px; padding: 4px 10px; cursor: pointer; font-size: 0.75rem; }
+    .admin-lista-produto button:hover { background: #c0392b; }
+
+    @media (min-width: 768px) {
+      .app-container { max-width: 900px; } .bottom-nav { max-width: 900px; }
+      .products-grid { grid-template-columns: 1fr 1fr 1fr; gap: 12px; } .product-card img { height: 200px; } .modal-content { max-width: 700px; }
+    }
+    @media (min-width: 1024px) {
+      .app-container { max-width: 1200px; } .bottom-nav { max-width: 1200px; }
+      .products-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } .product-card img { height: 220px; }
+      .header-top { padding: 12px 20px; } .categories { gap: 24px; justify-content: center; } .banner-img { margin: 16px 20px; }
+      .section-title { padding: 16px 20px 4px; } .products-grid { padding: 12px 20px; } .modal-content { max-width: 800px; }
+    }
+    @media (min-width: 1400px) {
+      .app-container { max-width: 1400px; } .bottom-nav { max-width: 1400px; } .products-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header-top">
+      <div class="logo" onclick="scrollToTop()">
+        <img src="https://i.postimg.cc/nVBKPgWs/Chat-GPT-Image-3-de-mai-de-2026-22-07-22.png" alt="WB IMPORTS" onerror="this.onerror=null; this.parentElement.innerHTML='WB IMPORTS'; this.parentElement.style.fontSize='1.2rem'; this.parentElement.style.fontWeight='bold'; this.parentElement.style.color='white';">
+      </div>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="search" id="buscaInput" placeholder="Buscar produtos..." oninput="filtrarProdutos()">
+      </div>
+      <div class="header-icons">
+        <span onclick="abrirCarrinho()" title="Carrinho">🛒<sup id="qtd-carrinho" style="font-size:0.65rem;">0</sup></span>
+        <button class="login-btn" id="btnLogin" onclick="abrirModalLogin()">Entrar</button>
+        <span id="nomeUsuario" style="font-size:0.7rem; display:none; cursor:pointer;" onclick="abrirModalLogin()"></span>
+        <span onclick="abrirAdmin()" title="Administração" style="cursor:pointer; font-size:1.3rem;">⚙️</span>
+      </div>
+    </div>
+    <div class="banner-img">
+      <img src="https://i.postimg.cc/T39CHFpt/Chat-GPT-Image-3-de-mai-de-2026-22-06-06.png" alt="Banner WB IMPORTS">
+    </div>
+    <div class="categories" id="categoriasContainer">
+      <div class="category-item activo" data-categoria="todas" onclick="filtrarPorCategoria('todas', this)"><div class="category-circle">🏠</div>Todos</div>
+      <div class="category-item" data-categoria="camisas" onclick="filtrarPorCategoria('camisas', this)"><div class="category-circle">👕</div>Camisas</div>
+      <div class="category-item" data-categoria="bermudas" onclick="filtrarPorCategoria('bermudas', this)"><div class="category-circle">🩳</div>Bermudas</div>
+      <div class="category-item" data-categoria="calcas" onclick="filtrarPorCategoria('calcas', this)"><div class="category-circle">👖</div>Calças</div>
+      <div class="category-item" data-categoria="conjuntos" onclick="filtrarPorCategoria('conjuntos', this)"><div class="category-circle">🧥</div>Conjuntos</div>
+      <div class="category-item" data-categoria="acessorios" onclick="filtrarPorCategoria('acessorios', this)"><div class="category-circle">🧢</div>Acessórios</div>
+      <div class="category-item" data-categoria="perfumes" onclick="filtrarPorCategoria('perfumes', this)"><div class="category-circle">🧴</div>Perfumes</div>
+      <div class="category-item" data-categoria="moletom" onclick="filtrarPorCategoria('moletom', this)"><div class="category-circle">🧥</div>Moletom</div>
+      <div class="category-item" data-categoria="tenis" onclick="filtrarPorCategoria('tenis', this)"><div class="category-circle">👟</div>Tênis</div>
+      <div class="category-item" data-categoria="bones" onclick="filtrarPorCategoria('bones', this)"><div class="category-circle">🧢</div>Bonés</div>
+    </div>
+    <div class="section-title" id="tituloSecao">Produtos em destaque <span class="ver-mais" onclick="mostrarTodos()">Limpar filtros</span></div>
+    <div class="products-grid" id="productsContainer"></div>
+  </div>
+
+  <!-- MODAL PRODUTO -->
+  <div class="modal-overlay" id="modalProduto">
+    <div class="modal-content">
+      <button class="fechar-modal" onclick="fecharModal()">×</button>
+      <div class="modal-img carrossel-container" id="modalCarrosselContainer">
+        <img id="modalImg" src="" alt="Produto">
+        <button class="carrossel-btn prev" id="carrosselPrev" onclick="navegarCarrossel(-1)" style="display:none;">❮</button>
+        <button class="carrossel-btn next" id="carrosselNext" onclick="navegarCarrossel(1)" style="display:none;">❯</button>
+      </div>
+      <div class="carrossel-dots" id="carrosselDots" style="display:none;"></div>
+      <div class="modal-details">
+        <h2 id="modalNome"></h2>
+        <div class="color" id="modalCor"></div>
+        <div class="price-block">
+          <span class="current-price" id="modalPreco"></span>
+          <span class="old-price-modal" id="modalPrecoAntigo"></span>
+          <span class="discount" id="modalDesconto"></span>
+          <div class="installments-text" id="modalParcelas"></div>
+        </div>
+        <div class="descricao" id="modalDescricao"></div>
+        <div class="select-group" id="grupoCor" style="display:none;">
+          <label>Cor: <span id="corSelecionadaTexto"></span></label>
+          <div class="color-options" id="colorOptions"></div>
+        </div>
+        <div class="select-group">
+          <label>Tamanho: <span id="tamanhoSelecionadoTexto">Escolha</span></label>
+          <div class="size-options" id="sizeOptions"></div>
+          <div class="size-note" id="sizeNote"></div>
+        </div>
+        <button class="btn-adicionar" onclick="adicionarAoCarrinho()">Adicionar ao Carrinho</button>
+        <p style="text-align:center; font-size:0.7rem; color:#999; margin-top:5px;" id="garantiaTexto"></p>
+        <div class="avaliacoes" id="avaliacoesContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARRINHO -->
+  <div class="overlay-carrinho" id="overlayCarrinho" onclick="fecharCarrinho()"></div>
+  <div class="carrinho" id="carrinho">
+    <div class="carrinho-header"><h3>🛒 Seu Carrinho</h3><button onclick="fecharCarrinho()" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">×</button></div>
+    <div id="itens-carrinho"></div>
+    <div class="total">Total: R$ <span id="total-valor">0,00</span></div>
+    <button class="btn-finalizar" id="btnFinalizar" onclick="mostrarCampoEndereco()">🛒 Finalizar Pedido</button>
+    <div class="endereco-area" id="enderecoArea" style="display:none;">
+      <label for="enderecoInput">📍 Endereço para entrega:</label>
+      <textarea id="enderecoInput" placeholder="Digite seu endereço completo (rua, número, bairro, cidade, estado, CEP)"></textarea>
+      <button class="btn-whatsapp" onclick="enviarWhatsAppComEndereco()" style="margin-top:10px;">💬 Enviar Pedido no WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div class="modal-overlay" id="modalLogin">
+    <div class="login-modal-content">
+      <button class="fechar-modal" onclick="fecharModalLogin()" style="top:5px; right:8px;">×</button>
+      <h2 id="loginTitulo">🔐 Entrar</h2>
+      <div id="loginForm">
+        <input type="text" id="loginNome" placeholder="Nome de usuário">
+        <input type="password" id="loginSenha" placeholder="Senha">
+        <button class="btn-login" onclick="fazerLogin()">Entrar</button>
+        <p class="login-erro" id="loginErro"></p>
+        <p style="font-size:0.65rem; color:#999; margin-top:8px;">Use qualquer nome e senha para testar</p>
+      </div>
+      <div id="logoutForm" style="display:none;">
+        <p style="margin-bottom:10px;">Logado como: <strong id="logadoNome"></strong></p>
+        <button class="btn-login btn-sair" onclick="fazerLogout()">Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAINEL ADMIN -->
+  <div class="admin-overlay" id="adminOverlay">
+    <div class="admin-panel">
+      <h2>⚙️ Adicionar Produto</h2>
+      <label>Nome do Produto</label>
+      <input type="text" id="adminNome" placeholder="Ex: Camisa Jordan Preta">
+      <label>Preço (R$)</label>
+      <input type="number" id="adminPreco" step="0.01" placeholder="69.90">
+      <label>Preço Antigo (opcional)</label>
+      <input type="number" id="adminPrecoAntigo" step="0.01" placeholder="Deixe em branco se não houver">
+      <label>Parcelas</label>
+      <input type="text" id="adminParcelas" placeholder="12x R$ 6,88">
+      <label>Categoria</label>
+      <select id="adminCategoria">
+        <option value="camisas">Camisas</option><option value="bermudas">Bermudas</option><option value="calcas">Calças</option><option value="conjuntos">Conjuntos</option><option value="acessorios">Acessórios</option><option value="perfumes">Perfumes</option><option value="moletom">Moletom</option><option value="tenis">Tênis</option><option value="bones">Bonés</option>
+      </select>
+      <label>Tamanhos disponíveis</label>
+      <div class="size-checkboxes">
+        <label><input type="checkbox" class="adminTamanho" value="P"> P</label>
+        <label><input type="checkbox" class="adminTamanho" value="M"> M</label>
+        <label><input type="checkbox" class="adminTamanho" value="G"> G</label>
+        <label><input type="checkbox" class="adminTamanho" value="GG"> GG</label>
+        <label><input type="checkbox" class="adminTamanho" value="Único"> Único</label>
+      </div>
+      <label>Cores (separadas por vírgula)</label>
+      <input type="text" id="adminCores" placeholder="Ex: Preto, Branca">
+      <label>Imagens do produto (selecione várias)</label>
+      <input type="file" id="adminImagens" multiple accept="image/*" onchange="previewAdminImagens()">
+      <div class="img-preview" id="adminImgPreview"></div>
+      <label>Quantidade Vendida (texto de destaque)</label>
+      <input type="text" id="adminVendidos" placeholder="Ex: 900+">
+      <label>Quantidade em Estoque</label>
+      <input type="number" id="adminEstoque" placeholder="Ex: 50">
+      <label>Descrição</label>
+      <textarea id="adminDescricao" rows="3" placeholder="Descrição do produto..."></textarea>
+      <label>Garantia</label>
+      <input type="text" id="adminGarantia" placeholder="Ex: Garantia do vendedor: 30 dias">
+      <label>Badges</label>
+      <div class="badge-checkboxes">
+        <label><input type="checkbox" class="adminBadge" value="oficial"> Oficial</label>
+        <label><input type="checkbox" class="adminBadge" value="full"> Full</label>
+        <label><input type="checkbox" class="adminBadge" value="off"> -25%</label>
+      </div>
+      <button class="btn-add" onclick="adicionarProdutoAdmin()">Adicionar Produto</button>
+      <hr style="margin: 20px 0;">
+      <h3>📦 Produtos Cadastrados</h3>
+      <div id="adminListaProdutos" style="max-height: 300px; overflow-y: auto; margin-top: 10px;"></div>
+      <button class="btn-add btn-close" onclick="fecharAdmin()">Fechar</button>
+    </div>
+  </div>
+
+  <!-- MENU INFERIOR -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="scrollToTop()"><div class="icon">🏠</div>Início</div>
+    <div class="nav-item" onclick="filtrarPorCategoria('camisas', document.querySelector('[data-categoria=camisas]'))"><div class="icon">👕</div>Camisas</div>
+    <div class="nav-item" onclick="abrirCarrinho()"><div class="icon">🛒</div>Carrinho</div>
+  </div>
+
+  <script>
+    // Número do WhatsApp
+    const WHATSAPP_NUMERO = "5517991874140";
+
+    // Produtos iniciais (padrão) - JÁ INCLUÍ AS 4 CAMISAS DO BRASIL
+    const produtosPadrao = [
+      { id: 1, nome: "Camisa Masculina Jordan Estampada Streetwear Sudiene - Preta", preco: 69.90, precoAntigo: null, desconto: null, parcelas: "12x R$ 6,88", imagens: ["https://i.postimg.cc/CMRMpcFG/d2e778ec-1a49-46aa-a4b1-ea3bf774468f.png"], cores: ["Preto", "Branca"], corPadrao: "Preto", tamanhos: ["P", "M", "G", "GG"], tamanhoPadrao: "M", sizeNote: "Modelagem moderna, consulte medidas", descricao: "Eleve seu estilo com essa camiseta Jordan, perfeita para quem curte um visual moderno e urbano.\n\n✔ Tecido leve e confortável\n✔ Estampa premium (frente e costas)\n✔ Modelagem moderna\n✔ Ideal para uso diário\n\n🛒 Destaques:\n• Produto estiloso e versátil\n• Ótima opção para revenda", garantia: "Garantia do vendedor: 30 dias", badges: ["oficial"], vendidos: "900+", categoria: "camisas", avaliacoes: [{ nome: "Matheus S.", estrelas: 5, comentario: "Estampa foda, tecido de qualidade." }], estoque: 30 },
+      { id: 2, nome: "Camisa Masculina Jordan Estampada Streetwear Sudiene - Branca", preco: 69.90, precoAntigo: null, desconto: null, parcelas: "12x R$ 6,88", imagens: ["https://i.postimg.cc/rmmVmJx9/654b5e28-e3af-40ad-99b8-02ff953ce3a7.jpg"], cores: ["Preto", "Branca"], corPadrao: "Branca", tamanhos: ["P", "M", "G", "GG"], tamanhoPadrao: "M", sizeNote: "Modelagem moderna", descricao: "Eleve seu estilo com essa camiseta Jordan.\n\n✔ Tecido leve e confortável\n✔ Estampa premium", garantia: "Garantia do vendedor: 30 dias", badges: ["oficial"], vendidos: "850+", categoria: "camisas", avaliacoes: [{ nome: "Rafael A.", estrelas: 5, comentario: "Camisa muito bonita." }], estoque: 25 },
+      { id: 3, nome: "Camisa Masculina Copa Rei Pelé Estampada Streetwear Sudiene", preco: 69.90, precoAntigo: null, desconto: null, parcelas: "12x R$ 6,88", imagens: ["https://i.postimg.cc/WbRd9BMd/p-Aeios4.png"], cores: ["Preto", "Branca"], corPadrao: "Preto", tamanhos: ["P", "M", "G", "GG"], tamanhoPadrao: "M", sizeNote: "Modelagem moderna", descricao: "Eleve seu estilo com essa camiseta da copa do rei Pelé.\n\n✔ Tecido leve e confortável\n✔ Estampa premium", garantia: "Garantia do vendedor: 30 dias", badges: ["oficial", "full"], vendidos: "1,2mil", categoria: "camisas", avaliacoes: [], estoque: 10 },
+      { id: 4, nome: "Camisa Jordan 23 Estampada Streetwear", preco: 69.90, precoAntigo: null, desconto: null, parcelas: "12x R$ 6,88", imagens: ["https://i.postimg.cc/sX43wLy4/875e7405-7c98-4b18-a209-ebda56a938b7.png"], cores: ["Preto", "Branca"], corPadrao: "Preto", tamanhos: ["P", "M", "G", "GG"], tamanhoPadrao: "M", sizeNote: "Modelagem esportiva", descricao: "Camiseta Jordan 23 com estilo icônico.", garantia: "Garantia do vendedor: 30 dias", badges: ["oficial"], vendidos: "600+", categoria: "camisas", avaliacoes: [], estoque: 40 },
+      { id: 5, nome: "Camisa Espírito e Verdade - Mensagem Urbana", preco: 69.90, precoAntigo: null, desconto: null, parcelas: "12x R$ 6,88", imagens: ["https://i.postimg.cc/wMkcx9zM/6aee8d9a-d6da-4a6f-9a0c-e5ed0d578778.png"], cores: ["Preto", "Branca"], corPadrao: "Preto", tamanhos: ["P", "M", "G", "GG"], tamanhoPadrao: "M", sizeNote: "Modelagem confortável", descricao: "Camiseta com estampa \"Espírito e Verdade\".", garantia: "Garantia do vendedor: 30 dias", badges: ["oficial"], vendidos: "450+", categoria: "camisas", avaliacoes: [], estoque: 15 },
+      { id: 6, nome: "Camisa Futebol Estampada - Torcida e Estilo", preco: 69.90, precoAntigo: null, desconto: null, parcelas: "12x R$ 6,88", imagens: ["https://i.postimg.cc/JhBNDN8N/a0c6a7d4-d065-47d2-9961-113af8ca55ac.png"], cores: ["Preto", "Branca"], corPadrao: "Preto", tamanhos: ["P", "M", "G", "GG"], tamanhoPadrao: "M", sizeNote: "Modelagem esportiva", descricao: "Camiseta tema futebol.", garantia: "Garantia do vendedor: 30 dias", badges: ["oficial"], vendidos: "780+", categoria: "camisas", avaliacoes: [], estoque: 20 },
+      { id: 7, nome: "Camisa Não Temas - Fé e Coragem (Branca/Preta)", preco: 69.90, precoAntigo: null, desconto: null, parcelas: "12x R$ 6,88", imagens: ["https://i.postimg.cc/B60KjRMn/3198890d-103a-4ed1-bfc3-918e044bebda.png"], cores: ["Branca", "Preta"], corPadrao: "Branca", imagensPorCor: { "Branca": ["https://i.postimg.cc/B60KjRMn/3198890d-103a-4ed1-bfc3-918e044bebda.png"], "Preta": ["https://i.postimg.cc/W38hhzdm/d0f0005c-7c42-4cff-9149-b6dcf928c388.png"] }, tamanhos: ["P", "M", "G", "GG"], tamanhoPadrao: "M", sizeNote: "Modelagem reta", descricao: "Camiseta \"Não Temas\" - fé e coragem.", garantia: "Garantia do vendedor: 30 dias", badges: ["oficial", "full"], vendidos: "1k+", categoria: "camisas", avaliacoes: [], estoque: 5 },
+      { id: 8, nome: "Boné High - Estilo Street", preco: 69.90, precoAntigo: null, desconto: null, parcelas: "12x R$ 6,88", imagens: ["https://i.postimg.cc/1XF22BqB/IMG-20260503-WA0000.jpg", "https://i.postimg.cc/htRzktHj/IMG-20260503-WA0007.jpg", "https://i.postimg.cc/J4ZcDv8n/IMG-20260503-WA0006.jpg", "https://i.postimg.cc/0jgK95bc/IMG-20260503-WA0005.jpg"], cores: ["Preto"], corPadrao: "Preto", tamanhos: ["Único"], tamanhoPadrao: "Único", sizeNote: "Tamanho único, ajuste regulável", descricao: "Boné High com design urbano e autêntico.", garantia: "Garantia do vendedor: 30 dias", badges: ["oficial"], vendidos: "320+", categoria: "bones", avaliacoes: [], estoque: 12 },
+      { id: 9, nome: "Boné Thug - Original Street", preco: 69.90, precoAntigo: null, desconto: null, parcelas: "12x R$ 6,88", imagens: ["https://i.postimg.cc/TY8Zmzzg/IMG-20260503-WA0001.jpg"], cores: ["Branca"], corPadrao: "Branca", tamanhos: ["Único"], tamanhoPadrao: "Único", sizeNote: "Tamanho único", descricao: "Boné Thug com pegada original street.", garantia: "Garantia do vendedor: 30 dias", badges: ["oficial"], vendidos: "290+", categoria: "bones", avaliacoes: [], estoque: 8 },
+      { id: 10, nome: "Boné Moderno Street", preco: 69.90, precoAntigo: null, desconto: null, parcelas: "12x R$ 6,88", imagens: ["https://i.postimg.cc/gkF2JBNP/IMG-20260503-WA0004.jpg", "https://i.postimg.cc/XqgmnJQR/IMG-20260503-WA0003.jpg"], cores: ["Preto", "Branca"], corPadrao: "Preto", tamanhos: ["Único"], tamanhoPadrao: "Único", sizeNote: "Tamanho único", descricao: "Boné Moderno com design clean.", garantia: "Garantia do vendedor: 30 dias", badges: ["oficial"], vendidos: "180+", categoria: "bones", avaliacoes: [], estoque: 18 },
+      { id: 11, nome: "Boné Classic Preto", preco: 69.90, precoAntigo: null, desconto: null, parcelas: "12x R$ 6,88", imagens: ["https://i.postimg.cc/CxbD5qjG/IMG-20260503-WA0002.jpg"], cores: ["Preto"], corPadrao: "Preto", tamanhos: ["Único"], tamanhoPadrao: "Único", sizeNote: "Tamanho único", descricao: "Boné Classic Preto, essencial.", garantia: "Garantia do vendedor: 30 dias", badges: ["oficial"], vendidos: "210+", categoria: "bones", avaliacoes: [], estoque: 22 },
+      // --- CAMISAS DO BRASIL (NOVAS) ---
+      { 
+        id: 12, 
+        nome: "Camisa Brasil Amarela Oficial - CBF 2025", 
+        preco: 89.90, 
+        precoAntigo: 119.90, 
+        desconto: "-25%", 
+        parcelas: "12x R$ 8,85", 
+        imagens: ["https://i.postimg.cc/rm77yk9y/IMG-20260517-WA0012.jpg"], 
+        cores: ["Amarela"], 
+        corPadrao: "Amarela", 
+        tamanhos: ["P", "M", "G", "GG"], 
+        tamanhoPadrao: "M", 
+        sizeNote: "Modelagem esportiva, consulte a tabela de medidas.", 
+        descricao: "Vista a camisa mais famosa do mundo! A Camisa Brasil Amarela é a escolha perfeita para torcer com estilo. Tecido de alta performance, confortável e com acabamento premium. Ideal para o dia a dia ou para ir ao estádio.\n\n✔ Malha leve e respirável\n✔ Escudo da CBF bordado\n✔ Estampa frontal (Nike)\n✔ Gola careca com detalhes\n✔ Produto lacrado e de pronta entrega\n\n🛒 Combina com: Boné CBF Branco e Moletom Swoosh.", 
+        garantia: "Garantia do vendedor: 30 dias", 
+        badges: ["oficial", "full"], 
+        vendidos: "1,2mil", 
+        categoria: "camisas", 
+        avaliacoes: [], 
+        estoque: 50 
+      },
+      { 
+        id: 13, 
+        nome: "Camisa Brasil Azul - Torcida Oficial", 
+        preco: 89.90, 
+        precoAntigo: 119.90, 
+        desconto: "-25%", 
+        parcelas: "12x R$ 8,85", 
+        imagens: ["https://i.postimg.cc/d0xxnYp5/IMG-20260517-WA0013.jpg"], 
+        cores: ["Azul"], 
+        corPadrao: "Azul", 
+        tamanhos: ["P", "M", "G", "GG"], 
+        tamanhoPadrao: "M", 
+        sizeNote: "Modelagem esportiva, consulte a tabela de medidas.", 
+        descricao: "A versão azul da camisa da seleção brasileira. Um clássico que nunca sai de moda. Perfeita para usar em jogos e eventos casuais. O tecido de alta qualidade garante durabilidade e conforto.\n\n✔ Tecido azul com detalhes verdes\n✔ Escudo da CBF e logo Nike\n✔ Ótima para revenda\n✔ Produto lacrado e com etiqueta\n\n🛒 Dica: Use com calça jeans para um visual despojado.", 
+        garantia: "Garantia do vendedor: 30 dias", 
+        badges: ["oficial", "full"], 
+        vendidos: "980+", 
+        categoria: "camisas", 
+        avaliacoes: [], 
+        estoque: 35 
+      },
+      { 
+        id: 14, 
+        nome: "Camisa Brasil Azul Escuro Jordan - Estilo Premium", 
+        preco: 99.90, 
+        precoAntigo: 139.90, 
+        desconto: "-29%", 
+        parcelas: "12x R$ 9,83", 
+        imagens: ["https://i.postimg.cc/pTjqZnK4/IMG-20260517-WA0011.jpg"], 
+        cores: ["Azul Escuro"], 
+        corPadrao: "Azul Escuro", 
+        tamanhos: ["P", "M", "G", "GG"], 
+        tamanhoPadrao: "M", 
+        sizeNote: "Modelagem esportiva premium.", 
+        descricao: "A edição limitada com a assinatura da Jordan. A Camisa Brasil Azul Escuro Jordan tem um design arrojado, com o logo do Jumpman e o escudo da CBF. Tecido tecnológico e caimento perfeito. O item mais desejado pelos colecionadores.\n\n✔ Logo Jordan dourado no peito\n✔ Escudo CBF bordado\n✔ Acabamento diferenciado\n✔ Produto de alto valor agregado\n\n🛒 Perfeita para presentear ou para usar nos dias de jogo.", 
+        garantia: "Garantia do vendedor: 30 dias", 
+        badges: ["oficial", "full"], 
+        vendidos: "750+", 
+        categoria: "camisas", 
+        avaliacoes: [], 
+        estoque: 25 
+      },
+      { 
+        id: 15, 
+        nome: "Camisa Preta Brasil Itaú Vivo - Edição Patrocinadores", 
+        preco: 109.90, 
+        precoAntigo: 149.90, 
+        desconto: "-27%", 
+        parcelas: "12x R$ 10,81", 
+        imagens: ["https://i.postimg.cc/MpG5LLy9/IMG-20260517-WA0010.jpg"], 
+        cores: ["Preta"], 
+        corPadrao: "Preta", 
+        tamanhos: ["P", "M", "G", "GG"], 
+        tamanhoPadrao: "M", 
+        sizeNote: "Modelagem esportiva.", 
+        descricao: "A camisa preta mais completa do mercado! Com patrocínios oficiais (Itaú, Vivo, Guaraná), ela traz um visual sofisticado e esportivo. Ideal para quem quer se destacar com estilo e autenticidade.\n\n✔ Patrocínios frontais (Itaú, Vivo, Guaraná)\n✔ Escudo CBF e logo Jordan amarelo\n✔ Tecido preto de alta qualidade\n✔ Produto lacrado e pronto para entrega\n\n🛒 Vai bem com boné preto da CBF e bermuda de moletom.", 
+        garantia: "Garantia do vendedor: 30 dias", 
+        badges: ["oficial", "full"], 
+        vendidos: "600+", 
+        categoria: "camisas", 
+        avaliacoes: [], 
+        estoque: 20 
+      }
+    ];
+
+    // Carregar produtos do localStorage ou usar padrão
+    let produtos = [];
+    function carregarProdutos() {
+      const stored = localStorage.getItem('wbProdutos');
+      if (stored) {
+        try {
+          produtos = JSON.parse(stored);
+        } catch (e) {
+          produtos = [...produtosPadrao];
+        }
+      } else {
+        produtos = [...produtosPadrao];
+      }
+    }
+    carregarProdutos();
+    function salvarProdutos() {
+      localStorage.setItem('wbProdutos', JSON.stringify(produtos));
+    }
+
+    let carrinho = [];
+    let produtoAtual = null;
+    let corSelecionada = '';
+    let tamanhoSelecionado = '';
+    let categoriaAtiva = 'todas';
+    let termoBusca = '';
+    let usuarioLogado = null;
+    let carrosselImagens = [];
+    let carrosselIndex = 0;
+
+    if (localStorage.getItem('wbUser')) {
+      usuarioLogado = JSON.parse(localStorage.getItem('wbUser'));
+      atualizarUIUsuario();
+    }
+
+    function atualizarUIUsuario() {
+      if (usuarioLogado) {
+        document.getElementById('btnLogin').style.display = 'none';
+        document.getElementById('nomeUsuario').style.display = 'inline';
+        document.getElementById('nomeUsuario').textContent = '👤 ' + usuarioLogado.nome;
+      } else {
+        document.getElementById('btnLogin').style.display = 'inline';
+        document.getElementById('nomeUsuario').style.display = 'none';
+      }
+    }
+
+    function getProdutosFiltrados() {
+      return produtos.filter(p => (categoriaAtiva === 'todas' || p.categoria === categoriaAtiva) && (termoBusca === '' || p.nome.toLowerCase().includes(termoBusca.toLowerCase())));
+    }
+
+    function renderizarProdutos() {
+      const container = document.getElementById('productsContainer');
+      const filtrados = getProdutosFiltrados();
+      container.innerHTML = '';
+      if (filtrados.length === 0) { container.innerHTML = '<div class="vazio">😕 Nenhum produto encontrado.</div>'; return; }
+      filtrados.forEach(prod => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.onclick = () => abrirModal(prod);
+        const primeiraImagem = prod.imagens && prod.imagens.length > 0 ? prod.imagens[0] : 'https://via.placeholder.com/300?text=Sem+imagem';
+        card.innerHTML = `<img src="${primeiraImagem}" alt="${prod.nome}" loading="lazy" onerror="this.src='https://via.placeholder.com/300?text=Imagem+indisponível'"><div class="badges">${prod.badges.map(b => b==='full'?'<span class="badge full">Full</span>':b==='oficial'?'<span class="badge oficial">Oficial</span>':b==='off'?'<span class="badge off">-25%</span>':`<span class="badge">${b}</span>`).join('')}</div><div class="info"><div class="title">${prod.nome}</div><div class="price">R$ ${prod.preco.toFixed(2)} ${prod.precoAntigo?`<span class="old-price">R$ ${prod.precoAntigo.toFixed(2)}</span>`:''}</div><div class="installments">${prod.parcelas}</div><div class="sold">${prod.vendidos} vendidos</div></div>`;
+        container.appendChild(card);
+      });
+      let titulo = 'Produtos em destaque';
+      if (categoriaAtiva !== 'todas' && termoBusca === '') titulo = categoriaAtiva.charAt(0).toUpperCase() + categoriaAtiva.slice(1);
+      else if (termoBusca !== '') titulo = `Resultados para "${termoBusca}"`;
+      document.getElementById('tituloSecao').innerHTML = titulo + ' <span class="ver-mais" onclick="mostrarTodos()">Limpar filtros</span>';
+    }
+
+    function filtrarPorCategoria(cat, el) {
+      categoriaAtiva = cat; termoBusca = ''; document.getElementById('buscaInput').value = '';
+      document.querySelectorAll('.category-item').forEach(e => e.classList.remove('activo'));
+      if (el) el.classList.add('activo');
+      renderizarProdutos();
+    }
+
+    function filtrarProdutos() {
+      termoBusca = document.getElementById('buscaInput').value.trim().toLowerCase();
+      document.querySelectorAll('.category-item').forEach(el => el.classList.remove('activo'));
+      const catEl = document.querySelector(`.category-item[data-categoria="${categoriaAtiva}"]`);
+      if (catEl) catEl.classList.add('activo');
+      renderizarProdutos();
+    }
+
+    function mostrarTodos() {
+      categoriaAtiva = 'todas'; termoBusca = ''; document.getElementById('buscaInput').value = '';
+      document.querySelectorAll('.category-item').forEach(el => el.classList.remove('activo'));
+      document.querySelector('.category-item[data-categoria="todas"]').classList.add('activo');
+      renderizarProdutos();
+    }
+
+    function abrirModal(prod) {
+      produtoAtual = prod;
+      corSelecionada = prod.corPadrao || (prod.cores ? prod.cores[0] : '');
+      buildCarrossel(prod);
+      atualizarImagemCarrossel(0);
+      document.getElementById('modalNome').textContent = prod.nome;
+      document.getElementById('modalPreco').textContent = `R$ ${prod.preco.toFixed(2)}`;
+      document.getElementById('modalPrecoAntigo').textContent = prod.precoAntigo ? `R$ ${prod.precoAntigo.toFixed(2)}` : '';
+      document.getElementById('modalDesconto').textContent = prod.desconto || '';
+      document.getElementById('modalParcelas').textContent = prod.parcelas || '';
+      document.getElementById('modalDescricao').textContent = prod.descricao;
+      document.getElementById('garantiaTexto').textContent = prod.garantia || '';
+      const grupoCor = document.getElementById('grupoCor');
+      const colorOptions = document.getElementById('colorOptions');
+      if (prod.cores && prod.cores.length > 0) {
+        grupoCor.style.display = 'block';
+        colorOptions.innerHTML = '';
+        prod.cores.forEach(cor => {
+          const opcao = document.createElement('div');
+          opcao.className = 'color-option';
+          opcao.innerHTML = `<span class="color-swatch" style="background:${getCorHex(cor)}"></span>${cor}`;
+          opcao.onclick = () => selecionarCor(cor, opcao, prod);
+          if (cor === corSelecionada) opcao.classList.add('selected');
+          colorOptions.appendChild(opcao);
+        });
+        document.getElementById('corSelecionadaTexto').textContent = corSelecionada;
+      } else grupoCor.style.display = 'none';
+      const sizeOptions = document.getElementById('sizeOptions');
+      sizeOptions.innerHTML = '';
+      tamanhoSelecionado = prod.tamanhoPadrao || prod.tamanhos[0];
+      prod.tamanhos.forEach(tam => {
+        const opcao = document.createElement('div');
+        opcao.className = 'size-option';
+        opcao.textContent = tam;
+        opcao.onclick = () => selecionarTamanho(tam, opcao);
+        if (tam === tamanhoSelecionado) opcao.classList.add('selected');
+        sizeOptions.appendChild(opcao);
+      });
+      document.getElementById('tamanhoSelecionadoTexto').textContent = tamanhoSelecionado;
+      document.getElementById('sizeNote').textContent = prod.sizeNote || '';
+      renderizarAvaliacoes(prod);
+      document.getElementById('modalProduto').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function buildCarrossel(prod) {
+      let imgs = prod.imagens && prod.imagens.length > 0 ? [...prod.imagens] : [prod.imagem || 'https://via.placeholder.com/400?text=Sem+imagem'];
+      if (prod.imagensPorCor && prod.imagensPorCor[corSelecionada]) imgs = [...prod.imagensPorCor[corSelecionada]];
+      carrosselImagens = imgs; carrosselIndex = 0;
+      const dots = document.getElementById('carrosselDots');
+      const prev = document.getElementById('carrosselPrev'), next = document.getElementById('carrosselNext');
+      if (imgs.length > 1) {
+        prev.style.display = 'flex'; next.style.display = 'flex'; dots.style.display = 'flex';
+        dots.innerHTML = imgs.map((_, i) => `<span class="dot${i===0?' active':''}" onclick="irParaImagem(${i})"></span>`).join('');
+      } else {
+        prev.style.display = 'none'; next.style.display = 'none'; dots.style.display = 'none'; dots.innerHTML = '';
+      }
+    }
+
+    function atualizarImagemCarrossel(index) {
+      carrosselIndex = index;
+      const img = document.getElementById('modalImg');
+      img.style.opacity = '0';
+      setTimeout(() => {
+        img.src = carrosselImagens[index];
+        img.onerror = () => img.src = 'https://via.placeholder.com/400?text=Sem+imagem';
+        img.style.opacity = '1';
+      }, 150);
+      document.querySelectorAll('#carrosselDots .dot').forEach((d, i) => d.classList.toggle('active', i === index));
+    }
+
+    function navegarCarrossel(dir) {
+      let novo = carrosselIndex + dir;
+      if (novo < 0) novo = carrosselImagens.length - 1;
+      if (novo >= carrosselImagens.length) novo = 0;
+      atualizarImagemCarrossel(novo);
+    }
+
+    function irParaImagem(i) { atualizarImagemCarrossel(i); }
+
+    function selecionarCor(cor, el, prod) {
+      document.querySelectorAll('#colorOptions .color-option').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      corSelecionada = cor;
+      document.getElementById('corSelecionadaTexto').textContent = cor;
+      if (prod.imagensPorCor && prod.imagensPorCor[cor]) {
+        carrosselImagens = [...prod.imagensPorCor[cor]];
+        carrosselIndex = 0;
+        atualizarImagemCarrossel(0);
+        const dots = document.getElementById('carrosselDots');
+        dots.innerHTML = carrosselImagens.map((_, i) => `<span class="dot${i===0?' active':''}" onclick="irParaImagem(${i})"></span>`).join('');
+        document.getElementById('carrosselPrev').style.display = carrosselImagens.length > 1 ? 'flex' : 'none';
+        document.getElementById('carrosselNext').style.display = carrosselImagens.length > 1 ? 'flex' : 'none';
+        dots.style.display = carrosselImagens.length > 1 ? 'flex' : 'none';
+      }
+    }
+
+    function renderizarAvaliacoes(prod) {
+      const c = document.getElementById('avaliacoesContainer');
+      c.innerHTML = `<h4>⭐ Avaliações (${prod.avaliacoes.length})</h4>${prod.avaliacoes.map(a => `<div class="avaliacao-item"><span class="nome">${escapeHtml(a.nome)}</span> <span class="estrelas">${'★'.repeat(a.estrelas)}${'☆'.repeat(5-a.estrelas)}</span><br><span>${escapeHtml(a.comentario)}</span></div>`).join('')}<div class="add-avaliacao"><h4>Deixe sua avaliação:</h4><input id="avNome" placeholder="Seu nome"><select id="avEstrelas"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select><textarea id="avComentario" placeholder="Seu comentário..."></textarea><button class="btn-avaliar" onclick="adicionarAvaliacao(${prod.id})">Enviar</button></div>`;
+    }
+
+    function escapeHtml(s) { return s.replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'>'); }
+
+    function adicionarAvaliacao(id) {
+      const nome = document.getElementById('avNome').value.trim();
+      const estrelas = parseInt(document.getElementById('avEstrelas').value);
+      const comentario = document.getElementById('avComentario').value.trim();
+      if (!nome || !comentario) { alert('Preencha nome e comentário!'); return; }
+      const p = produtos.find(x => x.id === id);
+      if (p) { p.avaliacoes.push({ nome, estrelas, comentario }); renderizarAvaliacoes(p); salvarProdutos(); }
+      document.getElementById('avNome').value = ''; document.getElementById('avComentario').value = '';
+    }
+
+    function getCorHex(c) { const m = { 'preto':'#000000','branca':'#ffffff','branco':'#ffffff', 'amarela':'#ffd700', 'azul':'#0000ff', 'azul escuro':'#00008b', 'preta':'#000000' }; return m[c.toLowerCase()] || '#ccc'; }
+    function selecionarTamanho(t, el) { document.querySelectorAll('#sizeOptions .size-option').forEach(e => e.classList.remove('selected')); el.classList.add('selected'); tamanhoSelecionado = t; document.getElementById('tamanhoSelecionadoTexto').textContent = t; }
+    function fecharModal() { document.getElementById('modalProduto').classList.remove('active'); document.body.style.overflow = 'auto'; }
+
+    function adicionarAoCarrinho() {
+      if (!produtoAtual) return;
+      const nomeCor = (produtoAtual.cores && corSelecionada) ? ` (Cor: ${corSelecionada})` : '';
+      const nomeCompleto = `${produtoAtual.nome}${nomeCor} - Tam: ${tamanhoSelecionado}`;
+      carrinho.push({ nome: nomeCompleto, preco: produtoAtual.preco, imagem: carrosselImagens[0] || produtoAtual.imagens[0] });
+      atualizarCarrinho();
+      fecharModal();
+    }
+
+    function atualizarCarrinho() {
+      const c = document.getElementById('itens-carrinho');
+      c.innerHTML = ''; let t = 0;
+      carrinho.forEach((item, i) => { t += item.preco; c.innerHTML += `<div class="carrinho-item"><img src="${item.imagem}" onerror="this.src='https://via.placeholder.com/60'"><div class="info"><h4>${item.nome}</h4><p>R$ ${item.preco.toFixed(2)}</p></div><button class="btn-remover" onclick="removerDoCarrinho(${i})">×</button></div>`; });
+      document.getElementById('total-valor').textContent = t.toFixed(2);
+      document.getElementById('qtd-carrinho').textContent = carrinho.length;
+      document.getElementById('enderecoArea').style.display = 'none';
+      document.getElementById('btnFinalizar').style.display = carrinho.length > 0 ? 'block' : 'none';
+    }
+
+    function removerDoCarrinho(i) { carrinho.splice(i,1); atualizarCarrinho(); }
+    function abrirCarrinho() { document.getElementById('carrinho').classList.add('active'); document.getElementById('overlayCarrinho').classList.add('active'); }
+    function fecharCarrinho() { document.getElementById('carrinho').classList.remove('active'); document.getElementById('overlayCarrinho').classList.remove('active'); }
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    function abrirModalLogin() {
+      document.getElementById('modalLogin').classList.add('active'); document.body.style.overflow = 'hidden';
+      document.getElementById('loginErro').textContent = '';
+      if (usuarioLogado) {
+        document.getElementById('loginTitulo').textContent = '👤 Conta';
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('logoutForm').style.display = 'block';
+        document.getElementById('logadoNome').textContent = usuarioLogado.nome;
+      } else {
+        document.getElementById('loginTitulo').textContent = '🔐 Entrar';
+        document.getElementById('loginForm').style.display = 'block';
+        document.getElementById('logoutForm').style.display = 'none';
+      }
+    }
+
+    function fecharModalLogin() { document.getElementById('modalLogin').classList.remove('active'); document.body.style.overflow = 'auto'; }
+    function fazerLogin() {
+      const nome = document.getElementById('loginNome').value.trim(), senha = document.getElementById('loginSenha').value.trim();
+      if (!nome || !senha) { document.getElementById('loginErro').textContent = 'Preencha nome e senha.'; return; }
+      usuarioLogado = { nome, senha }; localStorage.setItem('wbUser', JSON.stringify(usuarioLogado)); atualizarUIUsuario(); fecharModalLogin();
+    }
+    function fazerLogout() { usuarioLogado = null; localStorage.removeItem('wbUser'); atualizarUIUsuario(); fecharModalLogin(); }
+
+    function mostrarCampoEndereco() {
+      if (carrinho.length === 0) { alert("Seu carrinho está vazio!"); return; }
+      document.getElementById('btnFinalizar').style.display = 'none';
+      document.getElementById('enderecoArea').style.display = 'block';
+      document.getElementById('enderecoInput').focus();
+    }
+
+    function enviarWhatsAppComEndereco() {
+      const endereco = document.getElementById('enderecoInput').value.trim();
+      if (!endereco) { alert("Por favor, informe seu endereço completo."); return; }
+      if (carrinho.length === 0) return;
+      let mensagem = "🛒 *Pedido WB IMPORTS* 🛒\n\n";
+      let total = 0;
+      carrinho.forEach((item, i) => { total += item.preco; mensagem += `${i+1}. ${item.nome}\n   R$ ${item.preco.toFixed(2)}\n`; });
+      mensagem += `\n*Total: R$ ${total.toFixed(2)}*`;
+      mensagem += `\n\n📍 *Endereço:*\n${endereco}`;
+      mensagem += `\n\nPor favor, confirmar pedido e calcular frete.`;
+      window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`, '_blank');
+    }
+
+    // ADMIN
+    function abrirAdmin() {
+      const senha = prompt("Senha de administrador:");
+      if (senha !== "vitrine521") { alert("Senha incorreta!"); return; }
+      document.getElementById('adminOverlay').classList.add('active');
+      carregarListaAdmin();
+    }
+    function fecharAdmin() {
+      document.getElementById('adminOverlay').classList.remove('active');
+    }
+
+    function carregarListaAdmin() {
+      const container = document.getElementById('adminListaProdutos');
+      container.innerHTML = '';
+      if (produtos.length === 0) {
+        container.innerHTML = '<p style="color:#999; text-align:center;">Nenhum produto cadastrado.</p>';
+        return;
+      }
+      produtos.forEach(prod => {
+        const div = document.createElement('div');
+        div.className = 'admin-lista-produto';
+        div.innerHTML = `
+          <span><strong>${prod.nome.substring(0, 35)}${prod.nome.length > 35 ? '...' : ''}</strong> (${prod.categoria})</span>
+          <button onclick="removerProdutoAdmin(${prod.id})">🗑️ Remover</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function removerProdutoAdmin(id) {
+      if (!confirm("Tem certeza que deseja remover este produto?")) return;
+      produtos = produtos.filter(p => p.id !== id);
+      salvarProdutos();
+      renderizarProdutos();
+      carregarListaAdmin();
+      alert("Produto removido com sucesso!");
+    }
+
+    let adminImagensDataURLs = [];
+    function previewAdminImagens() {
+      const files = document.getElementById('adminImagens').files;
+      const previewDiv = document.getElementById('adminImgPreview');
+      previewDiv.innerHTML = '';
+      adminImagensDataURLs = [];
+      if (!files.length) return;
+      Array.from(files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          adminImagensDataURLs.push(e.target.result);
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          previewDiv.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function adicionarProdutoAdmin() {
+      const nome = document.getElementById('adminNome').value.trim();
+      const preco = parseFloat(document.getElementById('adminPreco').value);
+      const precoAntigo = document.getElementById('adminPrecoAntigo').value ? parseFloat(document.getElementById('adminPrecoAntigo').value) : null;
+      const parcelas = document.getElementById('adminParcelas').value.trim();
+      const categoria = document.getElementById('adminCategoria').value;
+      const cores = document.getElementById('adminCores').value.split(',').map(c => c.trim()).filter(c => c);
+      const tamanhos = Array.from(document.querySelectorAll('.adminTamanho:checked')).map(el => el.value);
+      const vendidos = document.getElementById('adminVendidos').value.trim();
+      const estoque = parseInt(document.getElementById('adminEstoque').value) || 0;
+      const descricao = document.getElementById('adminDescricao').value.trim();
+      const garantia = document.getElementById('adminGarantia').value.trim();
+      const badges = Array.from(document.querySelectorAll('.adminBadge:checked')).map(el => el.value);
+
+      if (!nome || isNaN(preco) || adminImagensDataURLs.length === 0 || tamanhos.length === 0) {
+        alert("Preencha ao menos nome, preço, imagens e selecione ao menos um tamanho.");
+        return;
+      }
+
+      const novoId = produtos.length ? Math.max(...produtos.map(p => p.id)) + 1 : 1;
+      const novoProduto = {
+        id: novoId,
+        nome,
+        preco,
+        precoAntigo,
+        desconto: precoAntigo ? `-${Math.round((1 - preco / precoAntigo) * 100)}%` : null,
+        parcelas: parcelas || "Consulte",
+        imagens: [...adminImagensDataURLs],
+        cores: cores.length ? cores : undefined,
+        corPadrao: cores.length ? cores[0] : undefined,
+        tamanhos,
+        tamanhoPadrao: tamanhos[0],
+        sizeNote: "Modelagem padrão",
+        descricao: descricao || "Sem descrição.",
+        garantia: garantia || "Garantia do vendedor: 30 dias",
+        badges,
+        vendidos: vendidos || "0",
+        categoria,
+        avaliacoes: [],
+        estoque
+      };
+
+      produtos.push(novoProduto);
+      salvarProdutos();
+      renderizarProdutos();
+      carregarListaAdmin();
+      // limpar formulário
+      document.getElementById('adminNome').value = '';
+      document.getElementById('adminPreco').value = '';
+      document.getElementById('adminPrecoAntigo').value = '';
+      document.getElementById('adminParcelas').value = '';
+      document.getElementById('adminCores').value = '';
+      document.querySelectorAll('.adminTamanho:checked').forEach(el => el.checked = false);
+      document.getElementById('adminImagens').value = '';
+      document.getElementById('adminImgPreview').innerHTML = '';
+      adminImagensDataURLs = [];
+      document.getElementById('adminVendidos').value = '';
+      document.getElementById('adminEstoque').value = '';
+      document.getElementById('adminDescricao').value = '';
+      document.getElementById('adminGarantia').value = '';
+      document.querySelectorAll('.adminBadge:checked').forEach(el => el.checked = false);
+      alert("Produto adicionado com sucesso!");
+    }
+
+    // Fechar modais clicando fora
+    document.getElementById('modalProduto').addEventListener('click', e => { if (e.target === document.getElementById('modalProduto')) fecharModal(); });
+    document.getElementById('modalLogin').addEventListener('click', e => { if (e.target === document.getElementById('modalLogin')) fecharModalLogin(); });
+    document.getElementById('adminOverlay').addEventListener('click', e => { if (e.target === document.getElementById('adminOverlay')) fecharAdmin(); });
+
+    window.onload = () => {
+      renderizarProdutos();
+      atualizarCarrinho();
+      document.querySelectorAll('.category-item').forEach(el => el.classList.remove('activo'));
+      document.querySelector('.category-item[data-categoria="todas"]').classList.add('activo');
+    };
+  </script>
+</body>
+</html>
